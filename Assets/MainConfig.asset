@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f73039e6b5c2c03e99a0dff55481d815, type: 3}
+  m_Name: MainConfig
+  m_EditorClassIdentifier: Assembly-CSharp::GameConfig
+  TargetCount: 20
+  SpawnAreaSize: {x: 20, y: 16}
+  PlayerLimits: {x: 15, y: 10}
+  PossibleItems:
+  - {fileID: 11400000, guid: 734862880e8c3fc47a33431d2740ba7c, type: 2}
+  - {fileID: 11400000, guid: f0eec63484eea7ceda8d595d5970d2b4, type: 2}
+  - {fileID: 11400000, guid: 5556d99234a4c1a8dba3d870a54cfc42, type: 2}
+  PlayerDefaultSpeed: 5
+  PlayerDefaultSize: 1
