@@ -13,8 +13,8 @@ MonoBehaviour:
   m_Name: MainConfig
   m_EditorClassIdentifier: Assembly-CSharp::GameConfig
   TargetCount: 20
-  SpawnAreaSize: {x: 20, y: 16}
-  PlayerLimits: {x: 15, y: 10}
+  SpawnAreaSize: {x: 14, y: 10}
+  PlayerLimits: {x: 14, y: 10}
   PossibleItems:
   - {fileID: 11400000, guid: 734862880e8c3fc47a33431d2740ba7c, type: 2}
   - {fileID: 11400000, guid: f0eec63484eea7ceda8d595d5970d2b4, type: 2}

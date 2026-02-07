@@ -10,7 +10,6 @@ GameObject:
   m_Component:
   - component: {fileID: 9219488566304636304}
   - component: {fileID: 1367865581557501691}
-  - component: {fileID: 2849575564418838780}
   - component: {fileID: 177570457690676672}
   - component: {fileID: 1855696570105496453}
   m_Layer: 0
@@ -94,18 +93,6 @@ SpriteRenderer:
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
---- !u!114 &2849575564418838780
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 6091529862221035826}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 75a628dbada701b73916cda85b3bd508, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Billboard
 --- !u!114 &177570457690676672
 MonoBehaviour:
   m_ObjectHideFlags: 0

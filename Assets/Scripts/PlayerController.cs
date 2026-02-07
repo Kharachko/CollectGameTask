@@ -19,6 +19,8 @@ public class PlayerController : MonoBehaviour, IMovable
     private Rigidbody _rb;
     private CapsuleCollider _collider;
     
+    private SpriteRenderer _spriteRenderer;
+    
     private float _currentSpeed;
     private Vector3 _defaultVisualScale;
     
@@ -35,7 +37,17 @@ public class PlayerController : MonoBehaviour, IMovable
         _collider = GetComponent<CapsuleCollider>();
         _currentSpeed = _config.PlayerDefaultSpeed;
 
-        if (_visuals != null) _defaultVisualScale = _visuals.transform.localScale;
+        if (_visuals != null) 
+        {
+            _defaultVisualScale = _visuals.transform.localScale;
+            
+            _spriteRenderer = _visuals.GetComponent<SpriteRenderer>();
+            
+            if (_spriteRenderer == null)
+            {
+                _spriteRenderer = _visuals.GetComponentInChildren<SpriteRenderer>();
+            }
+        }
         
         _defaultHeight = _collider.height;
         _defaultRadius = _collider.radius;
@@ -70,13 +82,15 @@ public class PlayerController : MonoBehaviour, IMovable
             Vector3 targetVelocity = direction.normalized * _currentSpeed;
             _rb.linearVelocity = new Vector3(targetVelocity.x, _rb.linearVelocity.y, targetVelocity.z);
 
-            if (_visuals != null)
+            if (_spriteRenderer != null)
             {
-                SpriteRenderer sr = _visuals.GetComponent<SpriteRenderer>();
-                if (sr != null)
+                if (direction.x < 0) 
                 {
-                    if (direction.x < 0) sr.flipX = true;
-                    else if (direction.x > 0) sr.flipX = false;
+                    _spriteRenderer.flipX = false;
+                }
+                else if (direction.x > 0) 
+                {
+                    _spriteRenderer.flipX = true;
                 }
             }
         }
