@@ -2,6 +2,7 @@ using UnityEngine;
 using System.Collections;
 using TMPro;
 using DG.Tweening;
+using VContainer;
 
 [RequireComponent(typeof(Rigidbody), typeof(CapsuleCollider))]
 public class PlayerController : MonoBehaviour, IMovable
@@ -9,8 +10,7 @@ public class PlayerController : MonoBehaviour, IMovable
     [Header("References")]
     [SerializeField] private Joystick _joystick;
     [SerializeField] private GameObject _visuals;
-    [SerializeField] private GameConfig _config;
-    [SerializeField] private TextMeshProUGUI _playerScoreText; 
+    [SerializeField] private TextMeshProUGUI _playerScoreText;
 
     [Header("Animation Settings")]
     [SerializeField] private float _tweenDuration = 0.3f;
@@ -18,18 +18,29 @@ public class PlayerController : MonoBehaviour, IMovable
 
     private Rigidbody _rb;
     private CapsuleCollider _collider;
-    
     private SpriteRenderer _spriteRenderer;
     
     private float _currentSpeed;
     private Vector3 _defaultVisualScale;
-    
     private float _defaultHeight;
     private float _defaultRadius;
     private Vector3 _defaultCenter;
-
-    private int _score;
+    
     private bool _canMove = false;
+
+    private GameConfig _config;
+    private ScoreService _scoreService;
+    private LevelService _levelService;
+    private VFXPool _vfxPool;
+
+    [Inject]
+    public void Construct(GameConfig config, ScoreService scoreService, LevelService levelService, VFXPool vfxPool)
+    {
+        _config = config;
+        _scoreService = scoreService;
+        _levelService = levelService;
+        _vfxPool = vfxPool;
+    }
 
     void Start()
     {
@@ -37,10 +48,9 @@ public class PlayerController : MonoBehaviour, IMovable
         _collider = GetComponent<CapsuleCollider>();
         _currentSpeed = _config.PlayerDefaultSpeed;
 
-        if (_visuals != null) 
+        if (_visuals != null)
         {
             _defaultVisualScale = _visuals.transform.localScale;
-            
             _spriteRenderer = _visuals.GetComponent<SpriteRenderer>();
             
             if (_spriteRenderer == null)
@@ -48,28 +58,41 @@ public class PlayerController : MonoBehaviour, IMovable
                 _spriteRenderer = _visuals.GetComponentInChildren<SpriteRenderer>();
             }
         }
-        
+
         _defaultHeight = _collider.height;
         _defaultRadius = _collider.radius;
         _defaultCenter = _collider.center;
 
         UpdateLocalScoreUI();
     }
-    
-    private void OnEnable() => GameEvents.OnGameStarted += EnableMovement;
-    private void OnDisable() => GameEvents.OnGameStarted -= EnableMovement;
+
+    private void OnEnable()
+    {
+        if (_levelService != null)
+            _levelService.OnLevelStarted += EnableMovement;
+        
+        if (_scoreService != null)
+            _scoreService.OnScoreChanged += OnScoreChanged;
+    }
+
+    private void OnDisable()
+    {
+        if (_levelService != null)
+            _levelService.OnLevelStarted -= EnableMovement;
+        
+        if (_scoreService != null)
+            _scoreService.OnScoreChanged -= OnScoreChanged;
+    }
 
     private void EnableMovement()
     {
         _canMove = true;
-        _score = 0;
-        UpdateLocalScoreUI();
     }
 
     void FixedUpdate()
     {
         if (!_canMove || _joystick == null) return;
-        
+
         Vector3 direction = new Vector3(_joystick.Horizontal, 0, _joystick.Vertical);
         Move(direction);
         KeepPlayerInBounds();
@@ -84,11 +107,11 @@ public class PlayerController : MonoBehaviour, IMovable
 
             if (_spriteRenderer != null)
             {
-                if (direction.x < 0) 
+                if (direction.x < 0)
                 {
                     _spriteRenderer.flipX = false;
                 }
-                else if (direction.x > 0) 
+                else if (direction.x > 0)
                 {
                     _spriteRenderer.flipX = true;
                 }
@@ -126,11 +149,11 @@ public class PlayerController : MonoBehaviour, IMovable
         yield return new WaitForSeconds(data.Duration);
 
         _currentSpeed = _config.PlayerDefaultSpeed;
-        
+
         if (_visuals != null)
         {
-             _visuals.transform.DOKill();
-             _visuals.transform.DOScale(_defaultVisualScale, _tweenDuration).SetEase(Ease.InBack);
+            _visuals.transform.DOKill();
+            _visuals.transform.DOScale(_defaultVisualScale, _tweenDuration).SetEase(Ease.InBack);
         }
 
         _collider.height = _defaultHeight;
@@ -148,22 +171,41 @@ public class PlayerController : MonoBehaviour, IMovable
 
     private void OnTriggerEnter(Collider other)
     {
-        if (other.TryGetComponent(out Item item))
+        if (other.TryGetComponent(out ICollectable collectable))
         {
-            ItemData data = item.GetData();
+            if (collectable.IsCollected) return;
+
+            ItemData data = collectable.Data;
             
-            _score += data.ScoreValue;
-            GameEvents.TriggerScoreChanged(_score);
-            UpdateLocalScoreUI();
-            
+            if (data == null)
+            {
+                Debug.LogWarning($"Collectable {other.name} has no ItemData!");
+                return;
+            }
+
+            _scoreService.AddScore(data.ScoreValue);
+
             ApplyItemEffect(data);
-            
-            item.Collect();
+
+            if (_vfxPool != null)
+            {
+                _vfxPool.Spawn(collectable.Transform.position, data.Tint);
+            }
+
+            collectable.Collect();
         }
+    }
+
+    private void OnScoreChanged(int newScore)
+    {
+        UpdateLocalScoreUI();
     }
 
     private void UpdateLocalScoreUI()
     {
-        if (_playerScoreText != null) _playerScoreText.text = _score.ToString();
+        if (_playerScoreText != null && _scoreService != null)
+        {
+            _playerScoreText.text = _scoreService.CurrentScore.ToString();
+        }
     }
 }
